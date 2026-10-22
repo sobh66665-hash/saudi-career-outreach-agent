@@ -1,0 +1,38 @@
+name: Career Agent Data Quality
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/career-agent-quality.yml"
+  schedule:
+    # 07:15 Asia/Riyadh (UTC+3)
+    - cron: "15 4 * * *"
+permissions:
+  contents: read
+jobs:
+  validate-trackers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run validator unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate tracker CSVs
+        run: python scripts/validate_trackers.py --report artifacts/data-quality-report.md
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: career-agent-data-quality-report
+          path: artifacts/data-quality-report.md
+          if-no-files-found: warn
+          retention-days: 14
