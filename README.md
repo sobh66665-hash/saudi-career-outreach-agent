@@ -60,7 +60,7 @@ Treat unavailable metrics as UNKNOWN, not zero. Do not optimize for raw contact 
 
 ## Files
 - docs/GLOBAL_NETWORK_BUILDER.md — product scope, workflows, governance, privacy, and MVP sequence
-- docs/LINKEDIN_CAREER_MANAGER.md — legacy operating notes retained for reference; apply the global policy in the new document
+- docs/LINKEDIN_CAREER_MANAGER.md — compatibility copy of the updated global relationship operating specification
 - docs/SEARCH_PLAN.md — legacy Saudi-focused search plan; secondary only until replaced by a global research plan
 - data/PEOPLE_TEMPLATE.csv — person records
 - data/ORGANIZATIONS_TEMPLATE.csv — organization records
