@@ -1,73 +1,91 @@
-# LinkedIn Career Manager
+# Global Network Builder — Operating Specification
 
-## Purpose
-Extend the Saudi Career Outreach Agent into a human-approved operating system for profile improvement, content planning, job discovery, professional outreach, and outcome measurement.
+## 1. Mission and success definition
+Build and maintain a diverse, worldwide network of meaningful professional relationships. The primary objective is not obtaining a job. Career opportunities may emerge naturally, but they are secondary outcomes.
 
-## Current integration assessment
-- Repository: `sobh66665-hash/saudi-career-outreach-agent`.
-- The connected GitHub identity currently has repository admin and push permissions.
-- No LinkedIn-specific connector/action is exposed in the tools available to this workflow. GitHub access does not grant access to a LinkedIn account.
-- Therefore this repository currently stores the operating plan and templates; it does not itself sign in to LinkedIn, edit the profile, publish posts, send connection requests, or send messages.
-- Do not store LinkedIn passwords, session cookies, access tokens, CVs, or private contact data in this repository.
+The system should help the user discover people, understand their public professional context, identify genuine common ground, prepare respectful multilingual introductions, and maintain a reliable history of interactions.
 
-## Operating modules
+## 2. Relationship portfolio
+Suggested categories (not quotas):
+- Founders and entrepreneurs
+- Investors and ecosystem builders
+- Executives, business owners, and operators
+- Influencers, writers, podcasters, and creators
+- Finance, technology, AI, product, and management experts
+- Educators, researchers, and professional communities
+- Other people with shared interests or complementary experience
 
-### 1. Profile improvement
-Maintain a proposed-change checklist for:
-- Headline
-- About / summary
-- Experience and quantified achievements
-- Skills and keyword alignment
-- Featured section / portfolio
-- Certifications and education
-- Open-to-work preferences and target locations
+Seek geographic, sector, seniority, and language diversity. Do not add weak or unverifiable records to satisfy a target.
 
-For every proposed edit, record current text/source, proposed text, evidence from the candidate's approved CV, reason, and status. Do not claim credentials, years of experience, industries, tools, or achievements unless verified against the current CV or confirmed by the candidate. The candidate manually reviews and applies profile changes.
+## 3. Person discovery and verification
+Permitted sources may include official company/team pages, public professional profiles, conference and speaker pages, public interviews, published articles, and public community directories where use is permitted.
 
-### 2. Content planning
-Build a weekly calendar of original professional content in English or Arabic, aimed at Saudi employers and relevant to internal audit, internal controls, risk, compliance, governance, technology controls, and practical audit lessons.
-- Suggested cadence: 2 posts per week initially; adjust based on actual results.
-- Each draft needs audience, purpose, source/evidence for factual claims, hook, body, call to action, language, planned date, status, and approval.
-- Avoid confidential employer information, client information, copied posts, fabricated case studies, and unsupported statistics.
-- Drafting is permitted; publishing requires explicit approval of the final post.
+For each candidate:
+1. Capture name, public professional role, organization, country/city only when evidenced, and public profile/source URLs.
+2. Record when each key fact was checked.
+3. State why the person may be relevant using a specific, evidence-backed reason.
+4. Separate FACT from INFERENCE and UNKNOWN.
+5. Do not infer that a person is open to networking, hiring, investing, or collaboration without evidence.
+6. Do not collect sensitive personal data or private contact details.
+7. Deduplicate by public profile URL; use name plus organization only as a secondary check.
 
-### 3. Job discovery and fit
-Prioritize verified live roles in Saudi Arabia matching the approved candidate profile. Capture employer, title, location, source URL, date checked, closing date if stated, essential requirements, fit evidence, gaps/unknowns, application URL, score, and next action.
-- Prefer official employer career pages and current postings.
-- Re-check a posting before recommending application; mark closed or stale postings clearly.
-- Never invent a vacancy, hiring contact, or candidate qualification.
-- Keep recruiter research separate from job records and deduplicate by canonical URL.
+## 4. Global language policy
+- Support all languages the workflow can reliably process.
+- Prefer a person's explicitly stated preferred language.
+- If no preference is stated, inspect reliable public content authored by that person.
+- Country, nationality, name, or location alone is not sufficient evidence of language preference.
+- Store the language, its role (preferred / observed content / profile / uncertain), source, confidence, and verification date.
+- Preserve the exact original-language message and a separate Arabic translation for the user's review.
+- If language identification or translation confidence is low, mark it for human review.
+- Never send a translated message without user approval of the final wording.
 
-### 4. Outreach and relationship tracking
-Prepare a separate draft for each recipient based on a verified professional reason for contact. Log profile/source URL, reason for relevance, exact draft version, approval timestamp, sent status/date (only after user confirms sending or a verified integration reports it), reply, and follow-up due date.
-- No external action unless the user approves the exact recipient, channel, and content.
-- Never infer that a person is hiring solely from an HR title.
-- Maximum one polite follow-up after 7–10 business days; none after rejection or opt-out.
-- Respect platform terms and applicable privacy requirements. Do not scrape restricted profile data or automate connection/message actions without an authorized, compliant integration.
+## 5. Relationship workflow
+discovered → evidence_checked → shortlisted → draft_prepared → approval_pending → approved_by_user → sent_confirmed → conversation_started → relationship_active → dormant_or_closed
 
-### 5. Weekly performance review
-Review the following metrics weekly:
-- Profile edits proposed / approved / applied
-- Posts drafted / approved / published
-- Post impressions, engagement, profile views, and follower growth only when the platform makes these metrics available
-- Relevant live jobs discovered, verified, shortlisted, and applied to
-- Recruiters researched, outreach drafts approved, messages sent, replies, positive replies, referrals, and interviews
-- Time spent, data quality issues, and next experiments
+Statuses must reflect evidence:
+- approved_by_user means the user approved the exact recipient, channel, and message; it does not mean the message was sent.
+- sent_confirmed requires user confirmation or verified evidence from an authorized integration.
+- A reply or meaningful interaction must be recorded only when observed.
+- Respect do_not_contact immediately and permanently unless the person explicitly reopens contact.
 
-Record unavailable metrics as `UNKNOWN`, never as zero. Separate activity metrics from outcomes. Use small experiments and change one major variable at a time when possible.
+## 6. Communication principles
+- Start with a real, specific reason for connecting.
+- Show genuine interest in the person's work or ideas.
+- Do not lead with a request for a job, money, investment, favor, or promotion.
+- Do not pretend to have read content that was not reviewed.
+- Avoid generic mass templates; personalize only from verified public evidence.
+- No bulk messaging, automated connection spam, or platform-rule circumvention.
+- Follow-up is optional and should be rare, relevant, and respectful; never follow up after rejection or opt-out.
 
-## Approval state machine
-`draft → ready_for_review → approved_by_user → executed_by_user_or_authorized_integration → outcome_logged`
+## 7. Data model
+The CSV files in data/ are starter schemas, not a production database:
+- PEOPLE: one canonical record per person.
+- ORGANIZATIONS: organizations linked by stable organization IDs.
+- RELATIONSHIP_HISTORY: append-only interaction log.
+- RESEARCH_SOURCES: evidence ledger for person and organization facts.
+- LANGUAGE_PROFILES: language evidence, role, confidence, and review status.
+- COMMUNICATION_DRAFTS: original message, Arabic translation, recipient, channel, and approval/execution evidence.
+- FOLLOWUPS: due dates, rationale, status, and do-not-contact safeguards.
 
-Only the user can approve an external action. A draft must never be treated as sent, and an approved draft is not evidence that it was actually sent.
+Use stable IDs and foreign-key-like references. Do not place credentials, secrets, private contact details, sensitive personal data, or private conversation transcripts in repository CSVs.
 
-## Minimum data and privacy
-Store only professional data needed for the workflow. Keep candidate CV and private contact details outside this repository in a private, access-controlled location. Do not commit secrets. Before making the repository public, review all existing files for personal information and remove or relocate sensitive material.
+## 8. Relationship quality and reporting
+Report new people discovered and verified; shortlisted people by category, country, and sector; evidence freshness and unknown fields; language coverage and translation-review queue; connection requests only when the user confirms sending; replies and meaningful conversations only when observed; relationships maintained over time; and collaboration opportunities that arise naturally.
 
-## MVP sequence
-1. Confirm the current CV and target role preferences.
-2. Draft profile recommendations; user applies approved changes manually.
-3. Start a two-post-per-week draft calendar.
-4. Track verified live jobs and recruiter leads in separate CSV templates.
-5. Review results weekly.
-6. Only then evaluate a permitted publishing or analytics integration. No LinkedIn integration is assumed to exist until its authorization, available scopes, and supported actions are verified.
+Do not use raw connections or follower counts as the primary success measure. Mark unavailable metrics UNKNOWN, not zero.
+
+## 9. Human approval and integrations
+This repository currently has no verified LinkedIn-specific integration. GitHub access does not grant access to LinkedIn or any other social account.
+
+No external action may occur without explicit approval for the exact recipient, channel, and content. Any future integration must first be checked for authorization, supported scopes, platform terms, privacy implications, and a safe test mode.
+
+## 10. MVP boundary and sequencing
+Approved foundation scope:
+- R1: redefine the repository identity and operating model as Global Network Builder.
+- R2: establish normalized, linked CSV data templates and documented data governance.
+
+Deferred scope:
+- R3: automated/global people discovery and language intelligence.
+- R4: multilingual outreach drafting, translation workflow, and follow-up automation.
+
+No paid services, external messages, publishing, platform integrations, deployment, or production database are included in R1/R2. R3 and R4 require separate approval.
