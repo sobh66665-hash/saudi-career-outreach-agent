@@ -13,6 +13,9 @@ on:
     - cron: "15 4 * * *"
 permissions:
   contents: read
+concurrency:
+  group: career-agent-quality-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate-trackers:
     # Pin the OS image to avoid surprise changes from ubuntu-latest migrations.
@@ -26,9 +29,75 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run validator unit tests
+        id: tests
         run: python -m unittest discover -s tests -v
       - name: Validate tracker CSVs
+        id: validation
         run: python scripts/validate_trackers.py --report artifacts/data-quality-report.md
+      - name: Record execution result
+        id: record
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.tests.outcome }}
+          VALIDATION_OUTCOME: ${{ steps.validation.outcome }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          COMMIT_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          sources = sorted(Path("data").glob("*.csv"))
+          hashes, counts = {}, {}
+          for source in sources:
+              hashes[str(source)] = hashlib.sha256(source.read_bytes()).hexdigest()
+              with source.open("r", encoding="utf-8-sig", newline="") as handle:
+                  counts[str(source)] = sum(1 for _ in csv.DictReader(handle))
+          report = Path("artifacts/data-quality-report.md")
+          report_hash = hashlib.sha256(report.read_bytes()).hexdigest() if report.is_file() else None
+          tests = os.environ.get("TEST_OUTCOME", "unknown")
+          validation = os.environ.get("VALIDATION_OUTCOME", "unknown")
+          status = "COMPLETED" if tests == validation == "success" else "FAILED"
+          record = {
+              "schema_version": 1,
+              "recorded_at_utc": datetime.now(timezone.utc).isoformat(),
+              "status": status,
+              "steps": {"tests": tests, "tracker_validation": validation},
+              "source_csv_row_counts": counts,
+              "source_csv_sha256": hashes,
+              "report_file": str(report) if report.is_file() else None,
+              "report_sha256": report_hash,
+              "outreach_sent": False,
+              "github": {
+                  "workflow": os.environ.get("GITHUB_WORKFLOW"),
+                  "run_id": os.environ.get("RUN_ID"),
+                  "run_number": os.environ.get("RUN_NUMBER"),
+                  "run_attempt": os.environ.get("RUN_ATTEMPT"),
+                  "event": os.environ.get("EVENT_NAME"),
+                  "actor": os.environ.get("ACTOR"),
+                  "commit_sha": os.environ.get("COMMIT_SHA"),
+                  "ref": os.environ.get("REF_NAME")
+              }
+          }
+          log_dir = Path("artifacts/run-logs")
+          log_dir.mkdir(parents=True, exist_ok=True)
+          log_path = log_dir / f"run-{os.environ.get('RUN_ID','unknown')}-attempt-{os.environ.get('RUN_ATTEMPT','1')}.json"
+          log_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as handle:
+                  handle.write(f"## Career agent data quality: {status}\\n")
+                  handle.write(f"- Tests: {tests}; tracker validation: {validation}\\n")
+                  handle.write(f"- Outreach sent: **No**\\n")
+          print(f"Execution record: {log_path}")
+          print(f"Execution status: {status}")
+          PY
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v7
@@ -37,3 +106,11 @@ jobs:
           path: artifacts/data-quality-report.md
           if-no-files-found: warn
           retention-days: 14
+      - name: Upload execution log
+        if: always() && steps.record.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: career-agent-run-log-${{ github.run_number }}-attempt-${{ github.run_attempt }}
+          path: artifacts/run-logs/*.json
+          if-no-files-found: error
+          retention-days: 90
