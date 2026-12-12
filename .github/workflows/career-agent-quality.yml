@@ -88,13 +88,13 @@ jobs:
           log_dir = Path("artifacts/run-logs")
           log_dir.mkdir(parents=True, exist_ok=True)
           log_path = log_dir / f"run-{os.environ.get('RUN_ID','unknown')}-attempt-{os.environ.get('RUN_ATTEMPT','1')}.json"
-          log_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          log_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a", encoding="utf-8") as handle:
-                  handle.write(f"## Career agent data quality: {status}\\n")
-                  handle.write(f"- Tests: {tests}; tracker validation: {validation}\\n")
-                  handle.write(f"- Outreach sent: **No**\\n")
+                  handle.write(f"## Career agent data quality: {status}\n")
+                  handle.write(f"- Tests: {tests}; tracker validation: {validation}\n")
+                  handle.write(f"- Outreach sent: **No**\n")
           print(f"Execution record: {log_path}")
           print(f"Execution status: {status}")
           PY
